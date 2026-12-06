@@ -203,6 +203,7 @@ auth.post('/auth/register', async (req, res) => {
       `);
 
   } catch (err) {
+    console.log(err);
     res.send(`
         <!doctype html>
 <html lang="en">
@@ -348,7 +349,7 @@ auth.get('/login', (req, res) => {
 auth.post('/auth/login', async (req, res) => {
   try {
     const user = await sqlp.query("select * from users where username = ?", req["body"]["username"]);
-    if (user.length === 0) {
+    if (user[0][0].length === 0) {
       res.send(`
         <!doctype html>
 <html lang="en">
@@ -404,8 +405,8 @@ auth.post('/auth/login', async (req, res) => {
 </html>
       `);
     } else {
-      let hash = crypto.pbkdf2Sync(req.body.password, user[0].salt, 10000, 64, 'sha512').toString('hex');
-      if (user[0].password !== hash) {
+      let hash = crypto.pbkdf2Sync(req.body.password, user[0][0].salt, 10000, 64, 'sha512').toString('hex');
+      if (user[0][0].password !== hash) {
         res.send(`
           <!DOCTYPE html>
 <html lang="en">
@@ -446,7 +447,7 @@ auth.post('/auth/login', async (req, res) => {
         `);
       } else {
         let sessionId = `E${crypto.randomBytes(5).toString('hex')}D${crypto.randomBytes(5).toString('hex')}G-CH00=`;
-        if (user[0].department == 'Sales') {
+        if (user[0][0].department == 'Sales') {
           res.send(`
               <!doctype html>
 <html lang="en">
@@ -501,7 +502,7 @@ auth.post('/auth/login', async (req, res) => {
   </body>
 </html>
           `);
-        } else if (user[0].department == 'R&D') {
+        } else if (user[0][0].department == 'R&D') {
           res.send(`
               <!doctype html>
 <html lang="en">
@@ -531,7 +532,7 @@ auth.post('/auth/login', async (req, res) => {
             <div class="col-sm-12 text-center align-self-center">
                <div class="iq-error position-relative">
                      <h2 class="mb-0 mt-4">Success!</h2>
-                     <p>Welcome ${req.body.name}, you logged in successfully.</p>
+                     <p>Welcome ${req.body.username}, you logged in successfully.</p>
                      <a class="btn btn-primary d-inline-flex align-items-center mt-3" href="/rnd"><i class="ri-home-4-line"></i>Navigate</a>
                </div>
             </div>
@@ -556,7 +557,7 @@ auth.post('/auth/login', async (req, res) => {
   </body>
 </html>
           `);
-        } else if (user[0].department == 'P&M') {
+        } else if (user[0][0].department == 'P&M') {
           res.send(`
               <!doctype html>
 <html lang="en">
@@ -586,7 +587,7 @@ auth.post('/auth/login', async (req, res) => {
             <div class="col-sm-12 text-center align-self-center">
                <div class="iq-error position-relative">
                      <h2 class="mb-0 mt-4">Success!</h2>
-                     <p>Welcome ${req.body.name}, you logged in successfully.</p>
+                     <p>Welcome ${req.body.username}, you logged in successfully.</p>
                      <a class="btn btn-primary d-inline-flex align-items-center mt-3" href="/pnm"><i class="ri-home-4-line"></i>Navigate</a>
                </div>
             </div>

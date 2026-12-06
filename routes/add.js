@@ -1,7 +1,7 @@
 const {sqlp} = require('../server.js');
 const {middle} = require('../routes/auth/auth.js');
 const {date, time} = require('../routes/dateTime.js');
-const {dash, clientNav, pipelineNav, updatesNav, mailNav} = require('../components/head.js');
+const {clientNav} = require('../components/head.js');
 const footer = require('../components/footer.js');
 const express = require('express');
 const add = express.Router();
@@ -533,8 +533,8 @@ add.post('/client/update', async (req, res) => {
     block: req.body.status
   };
   try {
-    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["clientId"], req["body"]["status"]]);
-    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["clientId"], req["body"]["status"]]);
+    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["status"], req["body"]["clientId"]]);
+    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["status"], req["body"]["clientId"]]);
 
     res.send(`
               <!doctype html>
@@ -821,7 +821,7 @@ add.post('/client/appointment', async (req, res) => {
   };
 
   try {
-    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["statys"], req["body"]["clientId"]]);
+    await sqlp.query("update clients set status = ? where clientId = ?", [req["body"]["status"], req["body"]["clientId"]]);
     await sqlp.query("insert into notes set ?", note);
     await sqlp.query("insert into appointments set ?", appointment);
 

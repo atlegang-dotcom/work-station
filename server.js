@@ -1,6 +1,9 @@
 const mysql = require('mysql2');
+const path = require('path');
 const express = require('express');
 const ws = express();
+
+ws.use(express.static(path.join(__dirname, 'frontend')));
 
 const sql = mysql.createPool({
   host: process.env.DB_HOST,

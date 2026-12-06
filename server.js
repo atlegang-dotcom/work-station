@@ -7,17 +7,18 @@ const sql = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY,
   waitForConnections: true,
   connectionLimit: 10
 });
 
 sql.getConnection((err, conn) => {
   if (err) {
-    console.log(`EDG Workstation(WS.) database error: ${err.message}`);
+    console.log(`error: ${err.message}`);
     return;
   }
-  console.log('index.js connected to EDG Workstation(WS.) successfully.');
+  console.log('connected to Workstation(WS.) successfully.');
   conn.release();
 });
 
-module.exports = { ws, sql };
+module.exports = { ws, sql, sqlp: sql.promise() };

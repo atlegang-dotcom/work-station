@@ -1,11 +1,12 @@
 const {ws, sql} = require('./server.js');
+const {initTables} = require('./db.js');
 
 const ping = require('./routes/ping.js');
 // const add = require('./routes/add.js');
 // const pipeline = require('./routes/view.js');
 // const rds = require('./routes/R&D/add.js');
 // const pm = require('./routes/P&M/add.js');
-// const auth = require('./routes/auth/auth.js');
+const auth = require('./routes/auth/auth.js');
 
 const bodyParser = require('body-parser');
 const file = require('express-fileupload');
@@ -30,17 +31,17 @@ ws.use(compress());
 //EDG Workstation
 ws.use(ping);
 
-//Auth
-// ws.use(auth);
+// Auth
+ws.use(auth);
 
-//EDG Auth Middleware
-// let userAuth = (req, res, next) => {
-//   if (req.session.user) {
-//     next();
-//   } else {
-//     res.redirect('/login');
-//   }
-// };
+// EDG Auth Middleware
+let userAuth = (req, res, next) => {
+  if (req.session.user) {
+    next();
+  } else {
+    res.redirect('/login');
+  }
+};
 
 //Sales Station
 // ws.use(userAuth, add);
@@ -50,6 +51,11 @@ ws.use(ping);
 //P&M Station
 // ws.use(userAuth, pm);
 
-ws.listen(3000, () => {
-  console.log({status: "success", message: "EDG Workstation Live, listening...", version: "1.0.2"});
+initTables().then(() => {
+  ws.listen(3000, () => {
+    console.log({status: "success", message: "EDG Workstation Live, listening...", version: "1.0.2"});
+  });
+}).catch((err) => {
+    console.error(err.message);
+    process.exit(1);
 });

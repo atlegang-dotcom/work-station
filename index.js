@@ -2,11 +2,11 @@ const {ws, sql} = require('./server.js');
 const {initTables} = require('./db.js');
 
 const ping = require('./routes/ping.js');
-// const add = require('./routes/add.js');
+const add = require('./routes/add.js');
 // const pipeline = require('./routes/view.js');
 // const rds = require('./routes/R&D/add.js');
 // const pm = require('./routes/P&M/add.js');
-const auth = require('./routes/auth/auth.js');
+const {auth} = require('./routes/auth/auth.js');
 
 const bodyParser = require('body-parser');
 const file = require('express-fileupload');
@@ -44,12 +44,8 @@ let userAuth = (req, res, next) => {
 };
 
 //Sales Station
-// ws.use(userAuth, add);
+ws.use(userAuth, add);
 // ws.use(userAuth, pipeline);
-//R&D Station
-// ws.use(userAuth, rds);
-//P&M Station
-// ws.use(userAuth, pm);
 
 initTables().then(() => {
   ws.listen(3000, () => {

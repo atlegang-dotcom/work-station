@@ -349,7 +349,7 @@ auth.get('/login', (req, res) => {
 auth.post('/auth/login', async (req, res) => {
   try {
     const user = await sqlp.query("select * from users where username = ?", req["body"]["username"]);
-    if (user[0][0].length === 0) {
+    if (user.length === 0) {
       res.send(`
         <!doctype html>
 <html lang="en">
@@ -447,8 +447,9 @@ auth.post('/auth/login', async (req, res) => {
         `);
       } else {
         let sessionId = `E${crypto.randomBytes(5).toString('hex')}D${crypto.randomBytes(5).toString('hex')}G-CH00=`;
-        if (user[0][0].department == 'Sales') {
-          res.send(`
+        req.session.user = {id: sessionId, username: req.body.username};
+
+        res.send(`
               <!doctype html>
 <html lang="en">
   <head>
@@ -501,122 +502,11 @@ auth.post('/auth/login', async (req, res) => {
     <script src="../assets/js/app.js"></script>
   </body>
 </html>
-          `);
-        } else if (user[0][0].department == 'R&D') {
-          res.send(`
-              <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-      <title>WS. ${req.body.username} Logged in</title>
-      
-      <!-- Favicon -->
-      <link rel="shortcut icon" href="../assets/images/favicon.ico" />
-      <link rel="stylesheet" href="../assets/css/backend-plugin.min.css">
-      <link rel="stylesheet" href="../assets/css/backend.css?v=1.0.0">
-      <link rel="stylesheet" href="../assets/vendor/@fortawesome/fontawesome-free/css/all.min.css">
-      <link rel="stylesheet" href="../assets/vendor/line-awesome/dist/line-awesome/css/line-awesome.min.css">
-      <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">  </head>
-  <body class=" ">
-    <!-- loader Start -->
-    <div id="loading">
-          <div id="loading-center">
-          </div>
-    </div>
-    <!-- loader END -->
-    
-      <div class="wrapper">
-      <div class="container">
-         <div class="row no-gutters height-self-center">
-            <div class="col-sm-12 text-center align-self-center">
-               <div class="iq-error position-relative">
-                     <h2 class="mb-0 mt-4">Success!</h2>
-                     <p>Welcome ${req.body.username}, you logged in successfully.</p>
-                     <a class="btn btn-primary d-inline-flex align-items-center mt-3" href="/rnd"><i class="ri-home-4-line"></i>Navigate</a>
-               </div>
-            </div>
-         </div>
-   </div>
-      </div>
-    
-    <!-- Backend Bundle JavaScript -->
-    <script src="../assets/js/backend-bundle.min.js"></script>
-    
-    <!-- Table Treeview JavaScript -->
-    <script src="../assets/js/table-treeview.js"></script>
-    
-    <!-- Chart Custom JavaScript -->
-    <script src="../assets/js/customizer.js"></script>
-    
-    <!-- Chart Custom JavaScript -->
-    <script async src="../assets/js/chart-custom.js"></script>
-    
-    <!-- app JavaScript -->
-    <script src="../assets/js/app.js"></script>
-  </body>
-</html>
-          `);
-        } else if (user[0][0].department == 'P&M') {
-          res.send(`
-              <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-      <title>WS. ${req.body.username} Logged in</title>
-      
-      <!-- Favicon -->
-      <link rel="shortcut icon" href="../assets/images/favicon.ico" />
-      <link rel="stylesheet" href="../assets/css/backend-plugin.min.css">
-      <link rel="stylesheet" href="../assets/css/backend.css?v=1.0.0">
-      <link rel="stylesheet" href="../assets/vendor/@fortawesome/fontawesome-free/css/all.min.css">
-      <link rel="stylesheet" href="../assets/vendor/line-awesome/dist/line-awesome/css/line-awesome.min.css">
-      <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">  </head>
-  <body class=" ">
-    <!-- loader Start -->
-    <div id="loading">
-          <div id="loading-center">
-          </div>
-    </div>
-    <!-- loader END -->
-    
-      <div class="wrapper">
-      <div class="container">
-         <div class="row no-gutters height-self-center">
-            <div class="col-sm-12 text-center align-self-center">
-               <div class="iq-error position-relative">
-                     <h2 class="mb-0 mt-4">Success!</h2>
-                     <p>Welcome ${req.body.username}, you logged in successfully.</p>
-                     <a class="btn btn-primary d-inline-flex align-items-center mt-3" href="/pnm"><i class="ri-home-4-line"></i>Navigate</a>
-               </div>
-            </div>
-         </div>
-   </div>
-      </div>
-    
-    <!-- Backend Bundle JavaScript -->
-    <script src="../assets/js/backend-bundle.min.js"></script>
-    
-    <!-- Table Treeview JavaScript -->
-    <script src="../assets/js/table-treeview.js"></script>
-    
-    <!-- Chart Custom JavaScript -->
-    <script src="../assets/js/customizer.js"></script>
-    
-    <!-- Chart Custom JavaScript -->
-    <script async src="../assets/js/chart-custom.js"></script>
-    
-    <!-- app JavaScript -->
-    <script src="../assets/js/app.js"></script>
-  </body>
-</html>
-          `);
-        };
+        `);
       };
     };
   } catch (err) {
-    res.send(`Database error: ${err.message}`);
+    res.send(`Something happened: ${err.message}`);
   }
 });
 
@@ -638,4 +528,15 @@ auth.get('/logout', (req, res) => {
   });
 });
 
-module.exports = auth;
+//middleware
+const middle = async (req, res, next) => {
+  try {
+    let user = await sqlp.query("select * from users where username = ?", req.session.user.username);
+    req.customData = user[0];
+    next();
+  } catch (err) {
+    res.send(`Something happened: ${err.message}`);
+  };
+};
+
+module.exports = {auth, middle};
